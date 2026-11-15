@@ -1,6 +1,7 @@
 import hljs from 'highlight.js/lib/core';
 
 import typescript from 'highlight.js/lib/languages/typescript';
+import css from 'highlight.js/lib/languages/css';
 
 let isInitialised = false;
 /**
@@ -26,6 +27,7 @@ function initHighlighting() {
  */
 function initLanguages() {
 	hljs.registerLanguage('typescript', typescript);
+	hljs.registerLanguage('css', css);
 }
 
 /**
@@ -58,7 +60,8 @@ export function addSyntaxHighlighting(): void {
 		}
 		const codeHtml = codeEl.innerHTML;
 
-		const { value } = hljs.highlight(codeHtml, { language });
+		let { value } = hljs.highlight(codeHtml, { language });
+		value = value.replaceAll('&amp;', '&');
 		codeEl.innerHTML = value;
 	}
 }

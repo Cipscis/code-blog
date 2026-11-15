@@ -4,6 +4,7 @@
 article {
 	gap: 2rem;
 	padding-block: 5rem;
+	overflow: clip;
 
 	> * {
 		margin: 0;
@@ -113,6 +114,8 @@ article {
 		}
 
 		figure {
+			display: grid;
+			place-items: center;
 			padding: 1em;
 			border-radius: 1em;
 			@include colours.contrast-secondary;
