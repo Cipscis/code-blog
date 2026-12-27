@@ -8,7 +8,56 @@
 	</author>
 	<link rel="self" href="https://code.curly.kiwi/feed.xml"/>
 	<id>https://code.curly.kiwi/</id>
-	<updated>2026-11-16T13:00:00+13:00</updated>
+	<updated>2026-12-28T11:50:00+13:00</updated>
+	<entry>
+		<title>Publishing a second branch on GitHub Pages</title>
+		<id>https://code.curly.kiwi/2026/12/28/publishing-a-second-branch-on-github-pages/</id>
+		<published>2026-12-28T11:50:00+13:00</published>
+		<updated>2026-12-28T11:50:00+13:00</updated>
+		<content type="xhtml">
+			<div xmlns="http://www.w3.org/1999/xhtml">
+				<p>Over most of 2026, I've been working on version 2 of <a href="https://orange-twist.curly.kiwi" target="_blank">Orange Twist</a>. I've been testing it primarily via self-hosting, which allowed me to use it on both my home and work computers. But I also use Orange Twist on my phone, and being able to test on that while I'm out and about would effectively require hosting a preview branch on a server.</p>
+
+				<p>I currently use <a href="https://docs.github.com/en/pages" target="_blank">GitHub Pages</a> for hosting Orange Twist. It's convenient because the code is already hosted on GitHub, and the static HTTP server it provides is all that Orange Twist needs to function. I've configured my <code>orange-twist.curly.kiwi</code> subdomain to point to the published GitHub Pages artifact from the repo's <code>main</code> branch.</p>
+
+				<p>So publishing a preview branch sounds like it should be as simple as configuring my <code>next.orange-twist.curly.kiwi</code> subdomain to point to the published GitHub Pages artifact from the <code>next</code> branch. But GitHub Pages has a catch: only a single publishing source can be configured for a single repository.</p>
+
+				<p>GitHub also doesn't allow forking your own repository. You can have just a single fork of a repo, and if it's your repo to start with then that counts. At least, this restriction applies to repos created via the "fork" button in the GitHub web app's UI.</p>
+
+				<p>My solution to this problem began with making a fork just using git directly. I created a new brank repo, <a href="https://github.com/Cipscis/orange-twist-next" target="_blank">orange-twist-next</a>, in GitHub. Then I configured it with the git CLI to have an <code>upstream</code> remote pointing to the original repo, just like you'd expect to have with a fork:</p>
+
+				<pre><code>git remote add upstream https://github.com/Cipscis/orange-twist.git</code></pre>
+
+				<p>Having this remote configured now makes it trivial for me to point this new repo's <code>main</code> branch at Orange Twist's <code>next</code> branch:</p>
+
+				<pre><code>git fetch upstream
+git reset --hard upstream/next
+git push</code></pre>
+
+				<p>Orange Twist is configured to be <a href="https://github.com/Cipscis/orange-twist/blob/main/.github/workflows/build-and-deploy.yml" target="_blank">published via a GitHub Action</a>. It's most convenient for this preview repo to the exact same code as Orange Twist, so I looked for a way to reuse the same action. The trigger was easy enough to respect, as the preview repo's <code>main</code> branch can just be pointed at whatever upstream ref I want to publish. But I also wanted some indicator that a preview version is being viewed.</p>
+
+				<p>I managed this by adding a new step to my <code>build-and-test</code> workflow that behaves differently based on repo-specific variables configured on GitHub itself:</p>
+
+				<pre><code data-language="yaml">- name: Create .env.overrides file
+run: |
+	touch .env.overrides
+	echo "NEXT = ${{ vars.NEXT || false }}" >> .env.overrides
+	echo "COMMIT_HASH = ${{ github.sha }}" >> .env.overrides</code></pre>
+
+				<p>This new step creates a <code>.env.overrides</code> file that sets a <code>NEXT</code> flag and exposes the commit hash. These environment variable overrides are used by my <code>build:js</code> npm script that the workflow runs next:</p>
+
+				<pre><code data-language="json">"scripts": {
+	"build:js": "node --env-file-if-exists=.env --env-file-if-exists=.env.overrides scripts/build.ts"
+}</code></pre>
+
+				<p>The main Orange Twist repo doesn't have a <code>NEXT</code> variable configured, so the default <code>false</code> value is used. The preview repo <em>does</em> have this configured, in the repo's settings under <strong>Security and quality &gt; Secrets and variables &gt; Actions &gt; Variables</strong>.</p>
+
+				<p>Exposing this environment variable to my build script allows me to alter the build. In this case, I display a "Preview" ribbon in the top corner and use a different favicon to make it clear that it's a preview build. The commit hash is also used to update the version number in the footer, so it includes the commit hash for the preview version being displayed.</p>
+
+				<p>With all these pieces, I can now easily publish a preview version of Orange Twist to <a href="https://next.orange-twist.curly.kiwi" target="_blank"><code>next.orange-twist.curly.kiwi</code></a> any time I want to.</p>
+			</div>
+		</content>
+	</entry>
 	<entry>
 		<title>Creating physical flipping cards with CSS</title>
 		<id>https://code.curly.kiwi/2026/11/16/creating-physical-flipping-cards-with-css/</id>
