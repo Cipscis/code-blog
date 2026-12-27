@@ -2,6 +2,8 @@ import hljs from 'highlight.js/lib/core';
 
 import typescript from 'highlight.js/lib/languages/typescript';
 import css from 'highlight.js/lib/languages/css';
+import yaml from 'highlight.js/lib/languages/yaml';
+import json from 'highlight.js/lib/languages/json';
 
 let isInitialised = false;
 /**
@@ -28,6 +30,8 @@ function initHighlighting() {
 function initLanguages() {
 	hljs.registerLanguage('typescript', typescript);
 	hljs.registerLanguage('css', css);
+	hljs.registerLanguage('yaml', yaml);
+	hljs.registerLanguage('json', json);
 }
 
 /**
