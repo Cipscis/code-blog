@@ -59,14 +59,12 @@
 
 				<p>It's a piece of paper, with rough-cut edges and crumple creases. If I were to make the reverse side simply a flat colour, I would lose the feeling of it being a real object. But when you hold paper up in reverse, it's slightly transparent. So, for the reverse side, I reused the same image with some CSS applied to flip it and make it appear like it's being seen through the back of the paper:</p>
 
-				<pre>
-					<code data-language="css">.backface {
+				<pre><code data-language="css">.backface {
 	/* Flip horizontally to make it look like the backface */
 	transform: scaleX(-1);
 	/* Make it look like you're seeing through paper */
 	filter: contrast(0.125) brightness(1.75);
-}</code>
-				</pre>
+}</code></pre>
 
 				<figure>
 					<img class="backface" src="https://code.curly.kiwi/assets/images/2026-11-16-the-serious-astronomer.webp" alt="Bold white serifed text on a black glossy page, with most words blacked out. The remaining text reads &quot; We think that the serious astronomer is a LADY we have seen perfection.&quot;. The word &quot;Lady&quot; is large, elegant black text on a white page pasted on top." />
@@ -76,8 +74,7 @@
 
 				<p>Flipping, alone, is fairly easy. Try hovering over this card (if you're on a touch device, try tapping it):</p>
 
-				<pre>
-					<code data-language="css">@property --card-rotate {
+				<pre><code data-language="css">@property --card-rotate {
 	syntax: "&lt;angle&gt;";
 	inherits: true;
 	initial-value: 0deg;
@@ -130,8 +127,7 @@
 
 				<p>To drive this scale change, I can apply a calculation to the <code>--card-rotate</code> custom property that is already driving the rotation. By dividing <code>var(--card-rotate)</code> by <code>180deg</code> I can normalise it to a value between <code>0</code> and <code>1</code>. I can then combine it with a configurable <code>--scale-amount</code> custom property to adjust how much scaling applies, and calculate opposing scale amounts for the front and back faces. Here's how it looks:</p>
 
-				<pre>
-					<code data-language="css">.card[data-motion|="flip-scale"] {
+				<pre><code data-language="css">.card[data-motion|="flip-scale"] {
 	/* Scale while rotating, as though
 	the card is being picked up */
 	--scale-amount: 1;
@@ -170,8 +166,7 @@
 			scale(max(1, var(--scale-back)))
 		;
 	}
-}</code>
-				</pre>
+}</code></pre>
 
 				<figure>
 					<div class="card" data-motion="flip-scale">
@@ -195,8 +190,7 @@
 
 				<p>Where supported (currently that's in Chromium browsers and Safari, but not Firefox) I make use of the relatively new <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/random" target="_blank"><code>random()</code></a> CSS function so the motion isn't the same across every item, or every page load:</p>
 
-				<pre>
-					<code data-language="css">.card[data-motion="flip-scale-rough"] {
+				<pre><code data-language="css">.card[data-motion="flip-scale-rough"] {
 	/* Where possible, don't use exactly 180deg
 	for rotation to make it look more dynamic */
 	--rotate-offset: 0deg;
@@ -214,8 +208,7 @@
 	&amp;:hover {
 		--card-rotate: calc(180deg + var(--rotate-offset));
 	}
-}</code>
-				</pre>
+}</code></pre>
 
 				<figure>
 					<div class="card" data-motion="flip-scale-rough">
